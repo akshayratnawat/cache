@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cache</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="/main.js" defer></script>
+</head>
+<body>
+  <div id="overlay">
+    <div class="overlay-header">
+      <div class="query-dot"></div>
+      <div class="query-text" id="query-text">Searching vault...</div>
+    </div>
+    <div class="items-list" id="items-list">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-dot"></div>
+        <span>Press Ctrl+Shift+Space with text selected</span>
+      </div>
+    </div>
+    <div class="overlay-footer" id="overlay-footer" style="display:none">
+      <span class="footer-hint">Space toggle &middot; Enter inject &middot; Esc close</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "so.cache.desktop",
+  "description": "Cache — AI memory for every app",
+  "path": "cache-desktop.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://anpephonpkbmeemfdlflepgellcfkjib/"
+  ]
+}

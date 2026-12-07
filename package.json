@@ -1,0 +1,11 @@
+{
+  "name": "cache",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cache — open-source memory layer for ChatGPT, Claude, and Cursor",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev:worker": "cd apps/worker && npm run dev",
+    "dev:ext": "echo \"Load apps/extension/ as unpacked extension in chrome://extensions\""
+  }
+}

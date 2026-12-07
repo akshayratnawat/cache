@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cache — Settings</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #111;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      font-size: 13px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      font-size: 13px;
+      font-family: monospace;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #10b981; }
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #10b981;
+      color: white;
+      width: 100%;
+    }
+    .btn-primary:hover { background: #059669; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .status-dot.ok { background: #10b981; }
+    .status-dot.err { background: #f87171; }
+    .status-dot.loading { background: #a7f3d0; animation: breathe 1.4s ease-in-out infinite; }
+    .spacer { flex: 1; }
+    .footer {
+      font-size: 10px;
+      color: #444;
+      text-align: center;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.5; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Cache</h1>
+  <div class="subtitle">Paste your API key to connect. Generate one from the extension.</div>
+
+  <label>API Key</label>
+  <input type="text" id="api-key" placeholder="cache_..." />
+
+  <label>API Server</label>
+  <input type="text" id="api-base" placeholder="http://localhost:8787" />
+
+  <button class="btn btn-primary" id="save-btn">Save & Connect</button>
+
+  <div class="status" id="status" style="display:none">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text"></span>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="footer">Ctrl+Shift+Space to search your vault in any app</div>
+
+  <script>
+    // Wait for Tauri to be ready
+    async function init() {
+      // Ensure Tauri APIs are available
+      if (!window.__TAURI__) {
+        document.body.innerHTML = '<div style="padding:40px;color:#f87171;font-family:system-ui">Tauri not loaded. Restart the app.</div>';
+        return;
+      }
+
+      const { invoke } = window.__TAURI__.core;
+
+      const apiKeyInput = document.getElementById('api-key');
+      const apiBaseInput = document.getElementById('api-base');
+      const saveBtn = document.getElementById('save-btn');
+      const status = document.getElementById('status');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+
+      // Load existing config
+      try {
+        const config = await invoke('get_config');
+        apiKeyInput.value = config.api_key || '';
+        apiBaseInput.value = config.api_base || 'http://localhost:8787';
+      } catch (e) {
+        console.error('Failed to load config:', e);
+      }
+
+      saveBtn.addEventListener('click', async () => {
+        const apiKey = apiKeyInput.value.trim();
+        const apiBase = apiBaseInput.value.trim() || 'http://localhost:8787';
+
+        if (!apiKey) {
+          showStatus('err', 'API key is required');
+          return;
+        }
+
+        saveBtn.disabled = true;
+        showStatus('loading', 'Connecting...');
+
+        try {
+          await invoke('set_config', { apiKey, apiBase });
+          const result = await invoke('test_connection');
+          showStatus('ok', result);
+          saveBtn.textContent = 'Saved';
+        } catch (err) {
+          showStatus('err', err.toString());
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      function showStatus(type, msg) {
+        status.style.display = 'flex';
+        statusDot.className = 'status-dot ' + type;
+        statusText.textContent = msg;
+        statusText.style.color = type === 'err' ? '#f87171' : type === 'ok' ? '#10b981' : '#999';
+      }
+    }
+
+    // Try immediately, or wait for DOMContentLoaded
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

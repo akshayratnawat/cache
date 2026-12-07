@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Cache",
+  "version": "0.0.1",
+  "description": "Save anything. Your AI uses it automatically.",
+  "permissions": ["storage", "activeTab", "scripting", "identity"],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "oauth2": {
+    "client_id": "258802042032-6ksa9e4lvnive83ve5nm79hpamkrqtp7.apps.googleusercontent.com",
+    "scopes": ["openid", "email", "profile"]
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Cache"
+  },
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["ai/chatgpt.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["save_queue.js", "content_select.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "save-page": {
+      "suggested_key": { "default": "Ctrl+Shift+S", "mac": "Command+Shift+S" },
+      "description": "Save current page to Cache"
+    }
+  },
+  "web_accessible_resources": [{
+    "resources": ["notify.js"],
+    "matches": ["https://chatgpt.com/*", "https://claude.ai/*", "https://www.linkedin.com/*", "https://x.com/*", "https://twitter.com/*", "https://www.youtube.com/*"]
+  }]
+}
